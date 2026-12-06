@@ -1,113 +1,108 @@
-# Fire and Smoke Detection
+# Fire and Smoke Detection Using YOLOv8n
 
-This project runs a trained Ultralytics YOLO detector on images, videos, or a webcam. The weights in `models/best.pt` are included. Sample media is in `input/`.
+Real-time fire and smoke detection using Ultralytics YOLOv8n. The project detects fire and smoke in images and videos with a lightweight object detection model. It also supports webcam inference.
 
-## Setup
+## Features
 
-Use Python 3.10 or 3.11 in a virtual environment:
+- Real-time fire and smoke detection
+- Image, video, and webcam inference
+- Lightweight YOLOv8n architecture
+- Bounding-box visualization
+- Adjustable confidence threshold, image size, and inference device
 
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
+## Project Demo
+
+Example predictions from the saved validation run:
+
+![Fire and smoke detection using YOLOv8n](runs/detect/train-2/val_batch0_pred.jpg)
+
+## Technologies Used
+
+- Python
+- PyTorch
+- Ultralytics YOLOv8
+- OpenCV
+
+## Installation
+
+Clone the repository and install its Python dependencies:
+
+```bash
+git clone https://github.com/M-Abbas1/Fire-and-Smoke-Detection-Using-YOLOv8n.git
+cd Fire-and-Smoke-Detection-Using-YOLOv8n
+python -m venv .venv
+```
+
+Activate the virtual environment, then run:
+
+```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-Ultralytics uses CUDA when a compatible PyTorch/CUDA installation is available; otherwise inference runs on the CPU. Use the PyTorch installation selector if you need a particular CUDA build.
+Use Python 3.10 or 3.11. Ultralytics uses CUDA when a compatible PyTorch/CUDA installation is available; otherwise, inference runs on the CPU. Install the PyTorch build appropriate for your system if you need CUDA support.
 
-## Detect in a video
+## Usage
 
-The bundled sample is used when no input path is given:
+The bundled sample video is `input/304943_medium.mp4`.
 
-```powershell
+Run video inference with the bundled sample and save an annotated video under `runs/detect/`:
+
+```bash
 python detect_video.py
 ```
 
-Choose another video and output path, or show a live preview:
+Choose a different video, output path, confidence threshold, or device:
 
-```powershell
-python detect_video.py input\my_video.mp4 --output runs\detect\my_video_annotated.mp4 --show
+```bash
+python detect_video.py input/my_video.mp4 --output runs/detect/my_video_annotated.mp4 --conf 0.15 --imgsz 1280 --device cpu
 ```
 
-Video inference defaults to `--conf 0.15` and `--imgsz 1280` to improve detection of small or distant fire and smoke in high-resolution footage. Adjust `--conf`, `--imgsz`, or `--device cpu` (or a GPU index such as `0`) as needed. Press **q** to stop a preview. The script reports how many detections it found; the annotated video is saved under `runs/detect/` by default.
+Show a live preview while processing by adding `--show`. Press **q** to stop the preview.
 
-## Detect in an image
+Run image inference by providing an image path:
 
-```powershell
-python detect_image.py path\to\photo.jpg
-python detect_image.py path\to\photo.jpg --output runs\detect\photo_annotated.jpg
+```bash
+python detect_image.py path/to/photo.jpg
+python detect_image.py path/to/photo.jpg --output runs/detect/photo_annotated.jpg
 ```
 
-Pass an image path; the annotated image is saved in `runs/detect/` unless an output path is supplied. No sample image is bundled.
+Run webcam inference and press **q** to quit:
 
-## Detect with a webcam
-
-```powershell
+```bash
 python detect_webcam.py
 ```
 
-Select a different camera with `--camera 1`, or set the requested camera resolution with `--width 1280 --height 720`. Press **q** to quit.
+Use `--camera 1` to select another camera, or set a requested resolution with `--width 1280 --height 720`.
 
-## Visual results
+## Model
 
-Example predictions on a validation batch from the saved `train-2` run:
+The included `models/best.pt` checkpoint is a fine-tuned Ultralytics YOLOv8n object detector, initialized from the pretrained `yolov8n.pt` model. It detects two classes: `fire` and `smoke`. The checkpoint has 3,132,950 parameters, 73 fused layers, and 8.6 GFLOPs, as reported by the saved validation run.
 
-![Fire and smoke predictions on validation batch 0](runs/detect/train-2/val_batch0_pred.jpg)
+The training notebook downloads version 1 of the Fire-Smoke dataset from the Roboflow project [latifa-sassi-zqgnz/fire-smoke-mx4z8](https://universe.roboflow.com/latifa-sassi-zqgnz/fire-smoke-mx4z8/dataset/1) in YOLOv8 format. The dataset is not included in this repository. Running the notebook requires a valid Roboflow API key configured in Kaggle Secrets as `ROBOFLOW_API_KEY`.
 
-The training run also saved its learning curves and normalized confusion matrix:
+The saved training run used 3 epochs, 640-pixel images, batch size 16, pretrained weights, and automatic optimizer selection on a Tesla T4 GPU. To train or fine-tune with your own YOLO detection dataset, use `train.py` with a dataset YAML file:
+
+```bash
+python train.py /path/to/data.yaml --epochs 50 --imgsz 640 --batch 16
+```
+
+To fine-tune from the included checkpoint, add `--model models/best.pt`. Training outputs are written under `runs/detect/train/` by default.
+
+## Results
+
+The saved run reported the following validation results:
+
+| Precision | Recall | mAP@0.50 | mAP@0.50:0.95 |
+| ---: | ---: | ---: | ---: |
+| 0.973 | 0.972 | 0.991 | 0.944 |
+
+These are metrics from the recorded validation set and do not guarantee performance on other cameras or environments. The repository includes the run's prediction example, training curves, and normalized confusion matrix:
 
 | Training curves | Normalized confusion matrix |
 | --- | --- |
-| ![YOLO training and validation metrics across epochs](runs/detect/train-2/results.png) | ![Normalized confusion matrix for fire and smoke detection](runs/detect/train-2/confusion_matrix_normalized.png) |
+| ![YOLO training and validation metrics](runs/detect/train-2/results.png) | ![Normalized confusion matrix](runs/detect/train-2/confusion_matrix_normalized.png) |
 
-## Model and dataset
+## License
 
-### Model
-
-- **Architecture:** Ultralytics YOLOv8n object detector, initialized from the pretrained `yolov8n.pt` weights.
-- **Project checkpoint:** `models/best.pt` (the best checkpoint from the saved `train-2` run).
-- **Training configuration:** 3 epochs, 640-pixel image size, batch size 16, pretrained weights, and automatic optimizer selection. The Kaggle notebook trained on a Tesla T4 GPU.
-- **Model size:** 3,132,950 parameters, 73 fused layers, and 8.6 GFLOPs, as reported by the validation run.
-- **Classes:** `fire` and `smoke`.
-
-### Dataset
-
-The notebook downloads **Fire-Smoke**, version 1, from the Roboflow project `latifa-sassi-zqgnz/fire-smoke-mx4z8` in YOLOv8 format. The training run reports:
-
-| Split | Images | Background images | Labeled instances |
-| --- | ---: | ---: | ---: |
-| Train | 6,193 | 170 | Not reported in the saved run output |
-| Validation | 1,680 | 12 | 4,147 |
-
-Validation instances comprise 3,002 fire boxes and 1,145 smoke boxes. The dataset itself is not included in this repository; the notebook downloads it from Roboflow when run with a valid API key.
-
-## Train or fine-tune
-
-Training requires an object detection dataset and a YAML file that describes its train/validation image paths and class names. The training dataset used to produce the supplied weights is not included. Example:
-
-```yaml
-path: C:/datasets/fire-smoke
-train: images/train
-val: images/val
-names:
-  0: fire
-  1: smoke
-```
-
-Labels must use YOLO detection format and be stored in corresponding `labels/train` and `labels/val` directories. Train from the small pretrained YOLOv8 model:
-
-```powershell
-python train.py C:\datasets\fire-smoke\data.yaml --epochs 50 --imgsz 640 --batch 16
-```
-
-To fine-tune the included weights instead, pass `--model models/best.pt`. Training outputs (including `weights/best.pt`) are written under `runs/detect/train/` by default. A pretrained `yolov8n.pt` starting model may be downloaded by Ultralytics on the first training run.
-
-## Included files
-
-- `models/best.pt`: trained detector weights.
-- `detect_video.py`: annotate a video and save the result.
-- `detect_image.py`: annotate a still image and save the result.
-- `detect_webcam.py`: real-time webcam inference.
-- `train.py`: train or fine-tune using a YOLO dataset YAML.
-- `input/`: bundled sample video.
-- `runs/detect/train-2/`: saved training metrics and visualizations. Its recorded final validation metrics report precision 0.973, recall 0.972, mAP50 0.991, and mAP50-95 0.944. These are the run's reported metrics and do not guarantee performance on other cameras or environments.
+See the [LICENSE](LICENSE) file.
