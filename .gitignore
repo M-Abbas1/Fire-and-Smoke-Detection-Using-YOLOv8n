@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+build/
+dist/
+*.egg-info/
+
+# Virtual environments and local configuration
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Ultralytics generated runs (keep the three figures referenced by README)
+/runs/*
+!/runs/detect/
+/runs/detect/*
+!/runs/detect/train-2/
+/runs/detect/train-2/*
+!/runs/detect/train-2/results.png
+!/runs/detect/train-2/confusion_matrix_normalized.png
+!/runs/detect/train-2/val_batch0_pred.jpg
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
